@@ -1,6 +1,6 @@
 # SPEC 02 — Home landing y rutas en inglés
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-08
 > **Objetivo:** Sustituir la Biblioteca en `/` por la landing Home de `references/home-about/`, mover la Biblioteca a `/games` y pasar todas las rutas de juego y salón a inglés.
