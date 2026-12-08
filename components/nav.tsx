@@ -5,12 +5,13 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useUser } from "@/components/user-provider";
 
-type Section = "home" | "biblioteca" | "salon" | "auth";
+type Section = "home" | "biblioteca" | "salon" | "about" | "auth";
 
 function activeSection(pathname: string): Section | null {
   if (pathname === "/") return "home";
   if (pathname === "/games" || pathname.startsWith("/games/")) return "biblioteca";
   if (pathname.startsWith("/hall-of-fame")) return "salon";
+  if (pathname.startsWith("/about")) return "about";
   if (pathname.startsWith("/login")) return "auth";
   return null;
 }
@@ -36,8 +37,7 @@ export function Nav() {
           <Link href="/" className={cls("home")}>Inicio</Link>
           <Link href="/games" className={cls("biblioteca")}>Biblioteca</Link>
           <Link href="/hall-of-fame" className={cls("salon")}>Salón de la Fama</Link>
-          {/* Página Acerca de pendiente (spec futura): visible pero sin navegación */}
-          <a aria-disabled="true">Acerca de</a>
+          <Link href="/about" className={cls("about")}>Acerca de</Link>
         </div>
         <div className="spacer"></div>
         <div className="coin-counter">
@@ -64,7 +64,7 @@ export function Nav() {
         <Link href="/" className={cls("home")} onClick={close}>Inicio</Link>
         <Link href="/games" className={cls("biblioteca")} onClick={close}>Biblioteca</Link>
         <Link href="/hall-of-fame" className={cls("salon")} onClick={close}>Salón de la Fama</Link>
-        <a aria-disabled="true">Acerca de</a>
+        <Link href="/about" className={cls("about")} onClick={close}>Acerca de</Link>
         <Link href="/login" className={cls("auth")} onClick={close}>
           {user ? "Cuenta" : "Iniciar Sesión"}
         </Link>
