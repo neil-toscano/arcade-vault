@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useUser } from "@/components/user-provider";
 
-type Section = "biblioteca" | "salon" | "auth";
+type Section = "home" | "biblioteca" | "salon" | "auth";
 
 function activeSection(pathname: string): Section | null {
-  if (pathname === "/" || pathname.startsWith("/juegos")) return "biblioteca";
-  if (pathname.startsWith("/salon")) return "salon";
+  if (pathname === "/") return "home";
+  if (pathname === "/games" || pathname.startsWith("/games/")) return "biblioteca";
+  if (pathname.startsWith("/hall-of-fame")) return "salon";
   if (pathname.startsWith("/login")) return "auth";
   return null;
 }
@@ -32,8 +33,11 @@ export function Nav() {
           </div>
         </Link>
         <div className="links">
-          <Link href="/" className={cls("biblioteca")}>Biblioteca</Link>
-          <Link href="/salon" className={cls("salon")}>Salón de la Fama</Link>
+          <Link href="/" className={cls("home")}>Inicio</Link>
+          <Link href="/games" className={cls("biblioteca")}>Biblioteca</Link>
+          <Link href="/hall-of-fame" className={cls("salon")}>Salón de la Fama</Link>
+          {/* Página Acerca de pendiente (spec futura): visible pero sin navegación */}
+          <a aria-disabled="true">Acerca de</a>
         </div>
         <div className="spacer"></div>
         <div className="coin-counter">
@@ -57,8 +61,10 @@ export function Nav() {
       <div className={"av-mobile-backdrop" + (open ? " open" : "")} onClick={close}></div>
       <aside className={"av-mobile-panel" + (open ? " open" : "")}>
         <div className="pixel neon-cyan mb-4 text-[11px]">MENÚ</div>
-        <Link href="/" className={cls("biblioteca")} onClick={close}>Biblioteca</Link>
-        <Link href="/salon" className={cls("salon")} onClick={close}>Salón de la Fama</Link>
+        <Link href="/" className={cls("home")} onClick={close}>Inicio</Link>
+        <Link href="/games" className={cls("biblioteca")} onClick={close}>Biblioteca</Link>
+        <Link href="/hall-of-fame" className={cls("salon")} onClick={close}>Salón de la Fama</Link>
+        <a aria-disabled="true">Acerca de</a>
         <Link href="/login" className={cls("auth")} onClick={close}>
           {user ? "Cuenta" : "Iniciar Sesión"}
         </Link>
