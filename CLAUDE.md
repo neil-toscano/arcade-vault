@@ -17,6 +17,10 @@ Workflow is Spec Driven Design via the `/spec` and `/spec-impl` skills from `Kle
 - `npm run lint` — ESLint (flat config, `eslint-config-next` core-web-vitals + typescript)
 - No test runner configured yet.
 
+## SKILLS
+
+USA SIEMPRE /frontend-design para disenar frontend
+
 ## Stack & non-obvious config
 
 - Next.js 16.5 (App Router), React 19.3, TypeScript strict, Tailwind CSS v4.
