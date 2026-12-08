@@ -1,6 +1,6 @@
 # SPEC 03 — Página About y contacto por correo con Resend
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 02
 > **Fecha:** 2026-12-08
 > **Objetivo:** Crear la ruta `/about` idéntica a `references/home-about/about.jsx` y hacer que su formulario de contacto envíe un correo real al equipo mediante Resend desde una Server Action.
@@ -147,6 +147,7 @@ Modificados:
 - **Sí:** validación de servidor manual con límites. Sin librerías (descartado zod).
 - **Sí:** errores mostrados en la terminal VAULT-OS en rojo con REINTENTAR. Coherente con el estilo de éxito.
 - **Sí:** mensaje de error genérico al cliente; detalle solo en `console.error` del servidor. No filtrar información de la API.
+- **Sí (ajuste durante implementación):** en `NODE_ENV=development` el mensaje `[ERR]` añade `DETALLE: …` (variable ausente o error devuelto por Resend) para depurar. En producción sigue siendo genérico.
 - **Sí:** reutilizar `components/home/reveal.tsx`. Ya implementa el mismo `IntersectionObserver` que `about.jsx`.
 - **Sí:** página como Server Component con un único Client Component (`contact-form.tsx`) además de `Reveal`. Mínimo JS en cliente.
 - **Sí:** copiar textos de la referencia literalmente, en español.
