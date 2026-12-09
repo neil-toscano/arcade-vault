@@ -1,14 +1,13 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { scoresTag } from "@/lib/scores-db";
+import { getGame } from "@/lib/games-db";
+import { GLOBAL_SCORES_TAG, scoresTag } from "@/lib/scores-db";
 import { createPublicClient } from "@/lib/supabase/public";
 
 type SaveScoreInput = { gameId: string; name: string; score: number };
 export type SaveScoreResult = { ok: true } | { ok: false; message: string };
 
-/** Juegos reales que pueden guardar en Supabase (SPEC 05: solo ASTEROIDS). */
-const REAL_GAMES = new Set(["asteroids"]);
 const MAX_SCORE = 1_000_000;
 const GENERIC_ERROR = "NO SE PUDO GUARDAR LA PUNTUACIÓN.";
 
@@ -21,8 +20,9 @@ export async function saveScoreAction(
     typeof input?.name === "string" ? input.name.trim().toUpperCase() : "";
   const name = rawName || "INVITADO";
 
-  if (!REAL_GAMES.has(gameId))
-    return { ok: false, message: "JUEGO NO VÁLIDO." };
+  // Solo juegos activos y jugables del catálogo (SPEC 06).
+  const game = gameId ? await getGame(gameId) : undefined;
+  if (!game?.playable) return { ok: false, message: "JUEGO NO VÁLIDO." };
   if (name.length > 10)
     return { ok: false, message: "NOMBRE DEMASIADO LARGO (MÁX. 10)." };
   if (
@@ -49,5 +49,6 @@ export async function saveScoreAction(
   }
 
   updateTag(scoresTag(gameId));
+  updateTag(GLOBAL_SCORES_TAG);
   return { ok: true };
 }

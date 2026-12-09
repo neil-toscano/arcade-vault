@@ -2,15 +2,21 @@
 
 import { useState } from "react";
 import { GameCard } from "@/components/game-card";
-import { CATS, GAMES, type CategoryFilter } from "@/lib/games";
+import { CATS, type CategoryFilter, type Game } from "@/lib/games";
 
-/** `bestOverrides`: id de juego → mejor puntuación ya formateada (juegos con datos reales). */
-export function Library({ bestOverrides = {} }: { bestOverrides?: Record<string, string> }) {
+type Props = {
+  /** Catálogo activo; `null` = error de lectura. */
+  games: Game[] | null;
+  /** id de juego → mejor puntuación ya formateada (real, mock o "—"). */
+  best: Record<string, string>;
+};
+
+export function Library({ games, best }: Props) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<CategoryFilter>("TODOS");
 
   const needle = q.toLowerCase();
-  const filtered = GAMES.filter(
+  const filtered = (games ?? []).filter(
     (g) => (cat === "TODOS" || g.cat === cat) && g.title.toLowerCase().includes(needle),
   );
 
@@ -44,9 +50,15 @@ export function Library({ bestOverrides = {} }: { bestOverrides?: Record<string,
 
       <div className="av-grid">
         {filtered.map((g) => (
-          <GameCard key={g.id} game={g} best={bestOverrides[g.id]} />
+          <GameCard key={g.id} game={g} best={best[g.id] ?? "—"} />
         ))}
-        {filtered.length === 0 && (
+        {games === null && (
+          <div className="col-span-full p-20 text-center text-ink-faint">
+            <div className="pixel mb-3 text-sm text-magenta">CATÁLOGO NO DISPONIBLE</div>
+            <div>Vuelve a intentarlo en unos minutos.</div>
+          </div>
+        )}
+        {games !== null && filtered.length === 0 && (
           <div className="col-span-full p-20 text-center text-ink-faint">
             <div className="pixel mb-3 text-sm text-magenta">NO HAY RESULTADOS</div>
             <div>Intenta otra búsqueda o categoría.</div>

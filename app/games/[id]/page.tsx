@@ -2,35 +2,41 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Leaderboard } from "@/components/leaderboard";
-import { GAMES, getGame } from "@/lib/games";
+import { getGame, getGameParams } from "@/lib/games-db";
+import { mockStats } from "@/lib/games-mock";
 import { formatScore, seededScores, type ScoreRow } from "@/lib/scores";
 import { getBestScore, getTopScores } from "@/lib/scores-db";
 
-export function generateStaticParams() {
-  return GAMES.map((g) => ({ id: g.id }));
+// Toda la página depende del juego del URL: no hay App Shell común que prefetchear.
+// Se permite navegación bloqueante (los ids del catálogo ya se prerenderizan vía generateStaticParams).
+export const instant = false;
+
+export async function generateStaticParams() {
+  return getGameParams();
 }
 
 export async function generateMetadata({ params }: PageProps<"/games/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const game = getGame(id);
+  const game = await getGame(id);
   return { title: game ? `${game.title} · Arcade Vault` : "Arcade Vault" };
 }
 
 export default async function GameDetailPage({ params }: PageProps<"/games/[id]">) {
   const { id } = await params;
-  const game = getGame(id);
+  const game = await getGame(id);
   if (!game) notFound();
 
-  // ASTEROIDS usa puntuaciones reales de Supabase (SPEC 05); el resto sigue con mock.
+  // Juegos jugables: puntuaciones reales de Supabase (SPEC 05/06); el resto sigue con mock.
+  const mock = mockStats(game.id);
   let scores: ScoreRow[] | null;
   let best: string;
-  if (game.id === "asteroids") {
+  if (game.playable) {
     const [top, bestRes] = await Promise.all([getTopScores(game.id, 10), getBestScore(game.id)]);
     scores = top.ok ? top.rows : null;
     best = bestRes.ok ? formatScore(bestRes.best) : "—";
   } else {
     scores = seededScores(id.length * 17 + 3, 10);
-    best = formatScore(game.best);
+    best = formatScore(mock.best);
   }
 
   return (
@@ -51,7 +57,7 @@ export default async function GameDetailPage({ params }: PageProps<"/games/[id]"
           <div className="stat-strip">
             <div>
               <div className="l">Partidas</div>
-              <div className="v">{game.plays}</div>
+              <div className="v">{mock.plays}</div>
             </div>
             <div>
               <div className="l">Mejor global</div>
