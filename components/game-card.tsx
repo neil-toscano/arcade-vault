@@ -13,7 +13,8 @@ const BTN_COLOR: Record<Game["color"], string> = {
   yellow: "yellow",
 };
 
-export function GameCard({ game }: { game: Game }) {
+/** `best`: valor ya formateado que sustituye a `game.best` (p. ej. puntuación real o "—"). */
+export function GameCard({ game, best }: { game: Game; best?: string }) {
   const router = useRouter();
   const tiltRef = useRef<HTMLDivElement>(null);
   const href = `/games/${game.id}`;
@@ -48,7 +49,7 @@ export function GameCard({ game }: { game: Game }) {
         <div className="row">
           <div className="score-badge">
             <span>MEJOR PUNTUACIÓN</span>
-            <b>{formatScore(game.best)}</b>
+            <b>{best ?? formatScore(game.best)}</b>
           </div>
           <Link href={href} className={"btn " + BTN_COLOR[game.color]} onClick={(e) => e.stopPropagation()}>
             JUGAR
