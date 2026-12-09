@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FeatureIcon, type FeatureIconKind } from "@/components/home/feature-icon";
 import { FloatingSilhouettes } from "@/components/home/floating-silhouettes";
 import { Reveal } from "@/components/home/reveal";
-import { GAMES, type GameColor } from "@/lib/games";
+import type { Game, GameColor } from "@/lib/games";
 import { formatScore } from "@/lib/scores";
 
 type Feature = { icon: FeatureIconKind; title: string; desc: string; color: GameColor };
@@ -53,7 +53,7 @@ function SectionHead({ n, color, title }: { n: string; color: GameColor; title: 
   );
 }
 
-export function Home() {
+export function Home({ games }: { games: Game[] }) {
   return (
     <div className="home fade-in">
       {/* HERO */}
@@ -102,7 +102,7 @@ export function Home() {
       <section className="home-section reveal">
         <SectionHead n="02" color="cyan" title="JUEGOS DISPONIBLES AHORA" />
         <div className="mini-rail">
-          {GAMES.slice(0, 6).map((g) => (
+          {games.slice(0, 6).map((g) => (
             <Link key={g.id} href={`/games/${g.id}`} className="mini-card">
               <div className="mini-cover">
                 <div className={"cover-bg " + g.cover}></div>

@@ -14,6 +14,19 @@ export type ScoresResult = { ok: true; rows: ScoreRow[] } | { ok: false };
 export type BestResult = { ok: true; best: number } | { ok: false };
 
 export const scoresTag = (gameId: string) => `scores:${gameId}`;
+export const GLOBAL_SCORES_TAG = "scores:global";
+
+/** Fila del ranking global: mejor partida de un jugador y el juego donde la hizo. */
+export type GlobalRow = ScoreRow & { gameId: string; gameTitle: string };
+export type GlobalResult = { ok: true; rows: GlobalRow[] } | { ok: false };
+
+type DbGlobalRow = {
+  player_name: string;
+  score: number;
+  game_id: string;
+  game_title: string;
+  created_at: string;
+};
 
 function formatDate(iso: string): string {
   const d = new Date(iso);
@@ -77,6 +90,37 @@ export async function getBestScore(gameId: string): Promise<BestResult> {
     return { ok: true, best: await fetchBestScore(gameId) };
   } catch (err) {
     console.error("[getBestScore]", err);
+    return { ok: false };
+  }
+}
+
+async function fetchGlobalTop(limit: number): Promise<GlobalRow[]> {
+  "use cache";
+  cacheTag(GLOBAL_SCORES_TAG);
+  const { data, error } = await createPublicClient()
+    .from("leaderboard_global")
+    .select("player_name, score, game_id, game_title, created_at")
+    .order("score", { ascending: false })
+    .order("created_at", { ascending: true })
+    .limit(limit)
+    .returns<DbGlobalRow[]>();
+  if (error) throw new Error(`Supabase select leaderboard_global: ${error.message}`);
+  return data.map((r, i) => ({
+    rank: i + 1,
+    name: r.player_name,
+    score: r.score,
+    date: formatDate(r.created_at),
+    gameId: r.game_id,
+    gameTitle: r.game_title,
+  }));
+}
+
+/** Top global: una fila por jugador (su mejor partida) entre todos los juegos activos. */
+export async function getGlobalTop(limit: number): Promise<GlobalResult> {
+  try {
+    return { ok: true, rows: await fetchGlobalTop(limit) };
+  } catch (err) {
+    console.error("[getGlobalTop]", err);
     return { ok: false };
   }
 }

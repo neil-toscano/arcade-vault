@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import type { Game } from "@/lib/games";
-import { formatScore } from "@/lib/scores";
 
 const BTN_COLOR: Record<Game["color"], string> = {
   cyan: "",
@@ -13,8 +12,8 @@ const BTN_COLOR: Record<Game["color"], string> = {
   yellow: "yellow",
 };
 
-/** `best`: valor ya formateado que sustituye a `game.best` (p. ej. puntuación real o "—"). */
-export function GameCard({ game, best }: { game: Game; best?: string }) {
+/** `best`: mejor puntuación ya formateada (real, mock o "—"). */
+export function GameCard({ game, best }: { game: Game; best: string }) {
   const router = useRouter();
   const tiltRef = useRef<HTMLDivElement>(null);
   const href = `/games/${game.id}`;
@@ -49,7 +48,7 @@ export function GameCard({ game, best }: { game: Game; best?: string }) {
         <div className="row">
           <div className="score-badge">
             <span>MEJOR PUNTUACIÓN</span>
-            <b>{best ?? formatScore(game.best)}</b>
+            <b>{best}</b>
           </div>
           <Link href={href} className={"btn " + BTN_COLOR[game.color]} onClick={(e) => e.stopPropagation()}>
             JUGAR

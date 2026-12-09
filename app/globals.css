@@ -942,6 +942,10 @@ a { color: inherit; text-decoration: none; }
   color: var(--yellow); letter-spacing: 0.16em; background: rgba(245,255,0,0.04);
   border-bottom: 1px solid var(--line-2);
 }
+/* Pestaña GLOBAL (SPEC 06): columna extra JUEGO */
+.hall-table.global .th, .hall-table.global .tr { grid-template-columns: 70px 1fr 1fr 1fr 140px; }
+.hall-table .tr .gm { font-family: var(--pixel); font-size: 9px; color: var(--magenta); letter-spacing: 0.1em; text-shadow: 0 0 6px rgba(255,0,110,0.4); }
+.podium-slot .game { font-family: var(--pixel); font-size: 8px; color: var(--magenta); margin-top: 6px; letter-spacing: 0.14em; }
 @keyframes rise {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
@@ -949,6 +953,8 @@ a { color: inherit; text-decoration: none; }
 
 @media (max-width: 720px) {
   .hall-table .th, .hall-table .tr { grid-template-columns: 50px 1fr 90px 90px; font-size: 12px; padding: 10px 12px; }
+  .hall-table.global .th, .hall-table.global .tr { grid-template-columns: 40px 1fr 80px 80px; }
+  .hall-table.global .th > :last-child, .hall-table.global .tr .dt { display: none; }
   .av-grid { padding: 0 16px; }
   .av-hero { padding: 36px 16px 16px; }
   .av-filters { padding: 0 16px; }
