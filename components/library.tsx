@@ -4,7 +4,8 @@ import { useState } from "react";
 import { GameCard } from "@/components/game-card";
 import { CATS, GAMES, type CategoryFilter } from "@/lib/games";
 
-export function Library() {
+/** `bestOverrides`: id de juego → mejor puntuación ya formateada (juegos con datos reales). */
+export function Library({ bestOverrides = {} }: { bestOverrides?: Record<string, string> }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<CategoryFilter>("TODOS");
 
@@ -43,7 +44,7 @@ export function Library() {
 
       <div className="av-grid">
         {filtered.map((g) => (
-          <GameCard key={g.id} game={g} />
+          <GameCard key={g.id} game={g} best={bestOverrides[g.id]} />
         ))}
         {filtered.length === 0 && (
           <div className="col-span-full p-20 text-center text-ink-faint">

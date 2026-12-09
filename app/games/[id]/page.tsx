@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Leaderboard } from "@/components/leaderboard";
 import { GAMES, getGame } from "@/lib/games";
-import { formatScore, seededScores } from "@/lib/scores";
+import { formatScore, seededScores, type ScoreRow } from "@/lib/scores";
+import { getBestScore, getTopScores } from "@/lib/scores-db";
 
 export function generateStaticParams() {
   return GAMES.map((g) => ({ id: g.id }));
@@ -20,7 +21,17 @@ export default async function GameDetailPage({ params }: PageProps<"/games/[id]"
   const game = getGame(id);
   if (!game) notFound();
 
-  const scores = seededScores(id.length * 17 + 3, 10);
+  // ASTEROIDS usa puntuaciones reales de Supabase (SPEC 05); el resto sigue con mock.
+  let scores: ScoreRow[] | null;
+  let best: string;
+  if (game.id === "asteroids") {
+    const [top, bestRes] = await Promise.all([getTopScores(game.id, 10), getBestScore(game.id)]);
+    scores = top.ok ? top.rows : null;
+    best = bestRes.ok ? formatScore(bestRes.best) : "—";
+  } else {
+    scores = seededScores(id.length * 17 + 3, 10);
+    best = formatScore(game.best);
+  }
 
   return (
     <div className="av-detail fade-in">
@@ -45,7 +56,7 @@ export default async function GameDetailPage({ params }: PageProps<"/games/[id]"
             <div>
               <div className="l">Mejor global</div>
               <div className="v text-magenta! [text-shadow:0_0_6px_rgba(255,0,110,0.5)]!">
-                {formatScore(game.best)}
+                {best}
               </div>
             </div>
             <div>

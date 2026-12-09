@@ -8,24 +8,34 @@ import { formatRank, formatScore, seededScores, type ScoreRow } from "@/lib/scor
 
 const TOP = ["top1", "top2", "top3"];
 
-function PodiumSlot({ row, tier }: { row: ScoreRow; tier: "silver" | "bronze" }) {
+/** Slot del podio; sin fila (ranking real con menos de 3 entradas) muestra "—". */
+function PodiumSlot({ row, rank, tier }: { row?: ScoreRow; rank: number; tier: "silver" | "bronze" }) {
   return (
     <div className={"podium-slot " + tier}>
-      <div className="rank-num">{String(row.rank).padStart(2, "0")}</div>
-      <div className="name">{row.name}</div>
-      <div className="score">{formatScore(row.score)}</div>
-      <div className="date">{row.date}</div>
+      <div className="rank-num">{String(rank).padStart(2, "0")}</div>
+      <div className="name">{row?.name ?? "—"}</div>
+      <div className="score">{row ? formatScore(row.score) : "—"}</div>
+      <div className="date">{row?.date ?? " "}</div>
     </div>
   );
 }
 
-export function HallOfFame() {
+type Props = {
+  /** Puntuaciones reales por id de juego (SPEC 05). `null` = error de lectura. */
+  realScores?: Record<string, ScoreRow[] | null>;
+};
+
+export function HallOfFame({ realScores = {} }: Props) {
   const { user } = useUser();
   const [tab, setTab] = useState(GAMES[0].id);
   const game = GAMES.find((g) => g.id === tab) ?? GAMES[0];
-  const rows = seededScores(tab.length * 23 + 7, 12);
+  const isReal = tab in realScores;
+  const rows: ScoreRow[] | null = isReal ? realScores[tab] : seededScores(tab.length * 23 + 7, 12);
+  const list = rows ?? [];
+  // "TU MEJOR MARCA" solo con datos mock: sin auth no se sabe qué filas reales son del usuario.
+  const showYou = !!user && !isReal;
   const youRank = 8 + (tab.length % 4);
-  const youScore = rows[5].score - 2400;
+  const youScore = (list[5]?.score ?? 0) - 2400;
 
   return (
     <div className="av-hall fade-in">
@@ -43,15 +53,15 @@ export function HallOfFame() {
       </div>
 
       <div className="podium">
-        <PodiumSlot row={rows[1]} tier="silver" />
+        <PodiumSlot row={list[1]} rank={2} tier="silver" />
         <div className="podium-slot gold">
           <div className="pixel text-[9px] tracking-[0.18em]! text-gold">CAMPEÓN</div>
           <div className="rank-num mt-1 text-[36px]!">01</div>
-          <div className="name">{rows[0].name}</div>
-          <div className="score text-[20px]!">{formatScore(rows[0].score)}</div>
-          <div className="date">{rows[0].date}</div>
+          <div className="name">{list[0]?.name ?? "—"}</div>
+          <div className="score text-[20px]!">{list[0] ? formatScore(list[0].score) : "—"}</div>
+          <div className="date">{list[0]?.date ?? " "}</div>
         </div>
-        <PodiumSlot row={rows[2]} tier="bronze" />
+        <PodiumSlot row={list[2]} rank={3} tier="bronze" />
       </div>
 
       {/* key por juego: reinicia la animación escalonada al cambiar de tab */}
@@ -62,7 +72,9 @@ export function HallOfFame() {
           <div>PUNTUACIÓN</div>
           <div>FECHA</div>
         </div>
-        {rows.map((r, i) => (
+        {rows === null && <div className="lb-empty error">RANKING NO DISPONIBLE</div>}
+        {rows?.length === 0 && <div className="lb-empty">SÉ EL PRIMERO EN JUGAR</div>}
+        {list.map((r, i) => (
           <div key={r.name + i} className={"tr " + (TOP[i] ?? "")} style={{ animationDelay: `${i * 50}ms` }}>
             <div className="rk">{formatRank(r.rank)}</div>
             <div className="pl">{r.name}</div>
@@ -70,10 +82,10 @@ export function HallOfFame() {
             <div className="dt">{r.date}</div>
           </div>
         ))}
-        {user && (
+        {showYou && user && (
           <>
             <div className="tr you-label">▸ TU MEJOR MARCA EN {game.title}</div>
-            <div className="tr you" style={{ animationDelay: `${rows.length * 50 + 50}ms` }}>
+            <div className="tr you" style={{ animationDelay: `${list.length * 50 + 50}ms` }}>
               <div className="rk text-yellow!">{formatRank(youRank)}</div>
               <div className="pl text-yellow!">{user.name}</div>
               <div className="sc text-yellow! [text-shadow:0_0_6px_rgba(245,255,0,0.5)]!">{formatScore(youScore)}</div>
